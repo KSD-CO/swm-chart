@@ -37,6 +37,36 @@ void main() {
     }
   });
 
+  test('split at the baseline: up color above it, down color below', () async {
+    // Starts at 5, rises to 9, falls to 1: the left half is above the
+    // first value, the right half below.
+    const values = [5.0, 9.0, 9.0, 1.0, 1.0];
+    final recorder = ui.PictureRecorder();
+    SwmSparklinePainter(
+      values: values,
+      splitAtBaseline: true,
+      area: false,
+      lineWidth: 4,
+      verticalPadding: 0,
+    ).paint(Canvas(recorder), const Size(100, 40));
+    final image = await recorder.endRecording().toImage(100, 40);
+    final bytes = (await image.toByteData())!;
+    Color at(int x, int y) {
+      final i = (y * 100 + x) * 4;
+      return Color.fromARGB(bytes.getUint8(i + 3), bytes.getUint8(i), bytes.getUint8(i + 1), bytes.getUint8(i + 2));
+    }
+
+    // The top run (value 9) and the bottom run (value 1), mid-segment.
+    expect(at(37, 2).toARGB32(), kSparklineUpColor.toARGB32());
+    expect(at(87, 37).toARGB32(), kSparklineDownColor.toARGB32());
+    image.dispose();
+
+    expect(
+      SwmSparklinePainter(values: values, splitAtBaseline: true).shouldRepaint(SwmSparklinePainter(values: values)),
+      isTrue,
+    );
+  });
+
   test('repaints only when something changed', () {
     final a = SwmSparklinePainter(values: const [1, 2, 3]);
     expect(SwmSparklinePainter(values: const [1, 2, 3]).shouldRepaint(a), isFalse);

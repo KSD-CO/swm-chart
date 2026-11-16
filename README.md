@@ -56,7 +56,7 @@ Each feature below has its own screenshot, all taken from the [example app](#exa
 
 ```yaml
 dependencies:
-  swm_chart: ^0.18.0
+  swm_chart: ^0.19.0
 ```
 
 ```dart
@@ -645,6 +645,15 @@ SwmSparkline(
   baseline: previousClose, // optional dashed reference; decides green / red
   curved: true,
 )
+```
+
+With `splitAtBaseline: true` the line is colored by side instead: green
+where it runs above the `baseline` (the first value when there is none) and
+red below, each with its fill reaching toward that level — a market's trend
+since the open, say:
+
+```dart
+SwmSparkline(values: marketCaps, height: 44, splitAtBaseline: true)
 ```
 
 `SwmSparklinePainter` paints the same line onto any `Canvas`, e.g. into an

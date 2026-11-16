@@ -1,3 +1,11 @@
+## 0.19.0
+
+* `SwmSparkline.splitAtBaseline` (and `SwmSparklinePainter`'s): color the
+  line by side of a level instead of by where it ended — `upColor` where it
+  runs above `baseline` (the first value when there is none), `downColor`
+  below, each with its fill reaching toward the level. Ignored when `color`
+  is set.
+
 ## 0.18.0
 
 * `SeriesApi.syncData(data)`: give a series its whole data on every

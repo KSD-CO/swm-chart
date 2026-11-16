@@ -14,8 +14,9 @@ const Color kSparklineDownColor = Color(0xFFEF5350);
 /// gestures, one [CustomPainter].
 ///
 /// The line is green when the last value is at or above the first (or the
-/// [baseline], when given) and red otherwise, unless [color] is set.
-/// Non-finite values are skipped.
+/// [baseline], when given) and red otherwise, unless [color] is set. With
+/// [splitAtBaseline] it is both: green where it runs above that level and
+/// red below. Non-finite values are skipped.
 class SwmSparkline extends StatelessWidget {
   const SwmSparkline({
     super.key,
@@ -33,6 +34,7 @@ class SwmSparkline extends StatelessWidget {
     this.curved = false,
     this.lastPointDot = false,
     this.verticalPadding = 0.1,
+    this.splitAtBaseline = false,
     this.semanticsLabel,
   });
 
@@ -68,6 +70,12 @@ class SwmSparkline extends StatelessWidget {
   /// value.
   final double verticalPadding;
 
+  /// Color the line by side of a level instead of by where it ended:
+  /// [upColor] where it runs above [baseline] (the first value when there is
+  /// none), [downColor] below, each with its fill reaching toward that level.
+  /// Ignored when [color] is set.
+  final bool splitAtBaseline;
+
   /// Read by screen readers; nothing is announced when null.
   final String? semanticsLabel;
 
@@ -86,6 +94,7 @@ class SwmSparkline extends StatelessWidget {
       curved: curved,
       lastPointDot: lastPointDot,
       verticalPadding: verticalPadding,
+      splitAtBaseline: splitAtBaseline,
     );
     final child = RepaintBoundary(
       child: SizedBox(
@@ -115,6 +124,7 @@ class SwmSparklinePainter extends CustomPainter {
     this.curved = false,
     this.lastPointDot = false,
     this.verticalPadding = 0.1,
+    this.splitAtBaseline = false,
   });
 
   final List<double> values;
@@ -129,6 +139,9 @@ class SwmSparklinePainter extends CustomPainter {
   final bool curved;
   final bool lastPointDot;
   final double verticalPadding;
+
+  /// See [SwmSparkline.splitAtBaseline].
+  final bool splitAtBaseline;
 
   /// The line color [values] resolve to.
   Color get resolvedColor {
@@ -180,6 +193,10 @@ class SwmSparklinePainter extends CustomPainter {
       }
     }
     final ink = resolvedColor;
+    if (splitAtBaseline && color == null) {
+      _paintSplit(canvas, size, line, offsets, base != null && base.isFinite ? y(base) : offsets.first.dy);
+      return;
+    }
     if (area) {
       final fill = Path.from(line)
         ..lineTo(offsets.last.dx, size.height)
@@ -230,7 +247,54 @@ class SwmSparklinePainter extends CustomPainter {
       old.baselineColor != baselineColor ||
       old.curved != curved ||
       old.lastPointDot != lastPointDot ||
-      old.verticalPadding != verticalPadding;
+      old.verticalPadding != verticalPadding ||
+      old.splitAtBaseline != splitAtBaseline;
+
+  // [upColor] above the level at [ry], [downColor] below: the line and its
+  // fill toward the level, each clipped to its side.
+  void _paintSplit(Canvas canvas, Size size, Path line, List<Offset> offsets, double ry) {
+    final toLevel = Path.from(line)
+      ..lineTo(offsets.last.dx, ry)
+      ..lineTo(offsets.first.dx, ry)
+      ..close();
+    for (final (above, c) in [(true, upColor), (false, downColor)]) {
+      canvas.save();
+      canvas.clipRect(above ? Rect.fromLTRB(0, 0, size.width, ry) : Rect.fromLTRB(0, ry, size.width, size.height));
+      if (area) {
+        canvas.drawPath(
+          toLevel,
+          Paint()
+            ..shader = ui.Gradient.linear(Offset(0, above ? 0 : size.height), Offset(0, ry), [
+              c.withValues(alpha: c.a * areaOpacity),
+              c.withValues(alpha: 0),
+            ]),
+        );
+      }
+      canvas.drawPath(
+        line,
+        Paint()
+          ..color = c
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = lineWidth
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+      canvas.restore();
+    }
+    final base = baseline;
+    if (base != null && base.isFinite) {
+      final dash = Paint()
+        ..color = baselineColor ?? upColor.withValues(alpha: upColor.a * 0.5)
+        ..strokeWidth = 1;
+      for (var dx = 0.0; dx < size.width; dx += 6) {
+        canvas.drawLine(Offset(dx, ry), Offset(math.min(dx + 3, size.width), ry), dash);
+      }
+    }
+    if (lastPointDot) {
+      final last = offsets.last;
+      canvas.drawCircle(last, lineWidth + 1.5, Paint()..color = last.dy <= ry ? upColor : downColor);
+    }
+  }
 
   static bool _sameValues(List<double> a, List<double> b) {
     if (identical(a, b)) return true;
