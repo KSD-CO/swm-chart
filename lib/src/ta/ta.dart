@@ -1819,6 +1819,127 @@ class Ta {
     return out;
   }
 
+  // ── Latest readings (one number per series, for screeners and scores) ────
+  // Each reads the series as of its last bar; null when there's too little
+  // history or a price it divides by is zero or below.
+
+  /// RSI([period]) at the last bar.
+  static double? rsiLast(List<TaBar> points, {int period = 14}) {
+    final r = rsi(points, period: period);
+    return r.isEmpty ? null : r.last;
+  }
+
+  /// How far the last close sits from its SMA([period]), in % (positive:
+  /// above the average).
+  static double? percentFromSma(List<TaBar> points, int period) {
+    final sma = smaLast(points, period);
+    if (sma == null || sma <= 0) return null;
+    return (points.last.close - sma) / sma * 100;
+  }
+
+  /// ATR([period]) at the last bar as a % of the last close — volatility
+  /// comparable across price levels.
+  static double? atrPercent(List<TaBar> points, {int period = 14}) {
+    if (points.isEmpty || points.last.close <= 0) return null;
+    final values = atr(points, period: period)?.values;
+    final last = values == null || values.isEmpty ? null : values.last;
+    return last == null ? null : last / points.last.close * 100;
+  }
+
+  /// Whether [fast] crossed above [slow] within the last [within] bars and
+  /// is still above at the last bar — e.g. a golden cross with
+  /// `sma(points, 50)` and `sma(points, 200)`. Bars where either is null
+  /// are skipped.
+  static bool crossedAbove(List<double?> fast, List<double?> slow, {int within = 3}) =>
+      _crossedWithin(fast, slow, above: true, within: within);
+
+  /// Whether [fast] crossed below [slow] within the last [within] bars and
+  /// is still below at the last bar (a death cross, for the 50 and 200).
+  static bool crossedBelow(List<double?> fast, List<double?> slow, {int within = 3}) =>
+      _crossedWithin(fast, slow, above: false, within: within);
+
+  static bool _crossedWithin(List<double?> fast, List<double?> slow, {required bool above, required int within}) {
+    final n = fast.length;
+    if (n < within + 2 || n != slow.length) return false;
+    final f = fast.last, s = slow.last;
+    if (f == null || s == null) return false;
+    if (above ? f <= s : f >= s) return false;
+    for (var i = 1; i <= within && i < n; i++) {
+      final pf = fast[n - 1 - i], ps = slow[n - 1 - i];
+      if (pf == null || ps == null) continue;
+      if (above ? pf <= ps : pf >= ps) return true;
+    }
+    return false;
+  }
+
+  /// The % change from [lookback] bars back to the last close; from the
+  /// first bar when the series is shorter.
+  static double? returnPercent(List<TaBar> points, int lookback) {
+    if (points.length < 2) return null;
+    final back = math.min(lookback, points.length - 1);
+    final base = points[points.length - 1 - back].close;
+    if (base <= 0) return null;
+    return (points.last.close - base) / base * 100;
+  }
+
+  /// Annualized volatility in %: the sample standard deviation of the
+  /// bar-to-bar returns over the whole series, times √[periodsPerYear]
+  /// (252 for daily bars, 52 weekly, 12 monthly).
+  static double? annualizedVolatility(List<TaBar> points, {int periodsPerYear = 252}) {
+    final rets = <double>[
+      for (var i = 1; i < points.length; i++)
+        if (points[i - 1].close > 0) (points[i].close - points[i - 1].close) / points[i - 1].close,
+    ];
+    if (rets.length < 3) return null;
+    final mean = rets.reduce((a, b) => a + b) / rets.length;
+    final variance = rets.map((r) => (r - mean) * (r - mean)).reduce((a, b) => a + b) / (rets.length - 1);
+    return math.sqrt(variance) * math.sqrt(periodsPerYear) * 100;
+  }
+
+  /// The deepest fall from a running peak close over the series, in %
+  /// (zero or negative).
+  static double? maxDrawdownPercent(List<TaBar> points) {
+    if (points.isEmpty) return null;
+    var peak = points.first.close, worst = 0.0;
+    for (final p in points) {
+      peak = math.max(peak, p.close);
+      if (peak > 0) worst = math.min(worst, (p.close - peak) / peak * 100);
+    }
+    return worst;
+  }
+
+  /// How far the last close sits below the highest high of the last
+  /// [window] bars (the whole series when null), in % (zero or negative).
+  static double? percentFromHigh(List<TaBar> points, {int? window}) {
+    if (points.isEmpty) return null;
+    final w = window == null ? points : points.skip(math.max(0, points.length - window));
+    final high = w.map((p) => p.high ?? p.close).reduce(math.max);
+    if (high <= 0) return null;
+    return (points.last.close - high) / high * 100;
+  }
+
+  /// How far the last close sits above the lowest low of the last
+  /// [window] bars (the whole series when null), in % (zero or positive).
+  static double? percentFromLow(List<TaBar> points, {int? window}) {
+    if (points.isEmpty) return null;
+    final w = window == null ? points : points.skip(math.max(0, points.length - window));
+    final low = w.map((p) => p.low ?? p.close).reduce(math.min);
+    if (low <= 0) return null;
+    return (points.last.close - low) / low * 100;
+  }
+
+  /// The last bar's volume against the average of the [window] bars before
+  /// it (bars without volume left out); 2.0 is twice the usual.
+  static double? volumeRatio(List<TaBar> points, {int window = 20}) {
+    final list = [for (final p in points) ?p.volume];
+    if (list.length < 5 || list.last <= 0) return null;
+    final prev = list.length > window + 1
+        ? list.sublist(list.length - window - 1, list.length - 1)
+        : list.sublist(0, list.length - 1);
+    final avg = prev.reduce((a, b) => a + b) / prev.length;
+    return avg <= 0 ? null : list.last / avg;
+  }
+
   // ── Candlestick patterns ─────────────────────────────────────────────────
   // Classic single/multi-bar reversal patterns. Reversal patterns only
   // count after a prior move in the opposite direction (close below/above
@@ -1985,21 +2106,28 @@ class Ta {
         : move >= divergenceMinPriceMove && r1 - r2 >= divergenceMinRsiGap && r1 > 60;
   }
 
+  /// Whether the latest two swing lows of the last [lookback] bars make a
+  /// bullish divergence ([isRsiDivergence]) that still stands: the last
+  /// close hasn't fallen below the second low. A pivot is only confirmed
+  /// [wing] bars later, so without that check a close through the low
+  /// would keep reading "reversal up" until the next pivot formed.
   static bool rsiBullishDivergence(List<TaBar> points, {int lookback = 40, int rsiPeriod = 14, int wing = 3}) {
     final n = points.length;
     if (n < rsiPeriod + lookback) return false;
     final closes = points.map((p) => p.close).toList();
     final pair = divergencePivots(pivotLowIndices(closes, wing: wing).where((i) => i >= n - lookback).toList());
-    if (pair == null) return false;
+    if (pair == null || closes.last < closes[pair.$2]) return false;
     return isRsiDivergence(closes, rsi(points, period: rsiPeriod), pair.$1, pair.$2, bullish: true);
   }
 
+  /// The mirror of [rsiBullishDivergence]: the latest two swing highs, and
+  /// the last close not above the second high.
   static bool rsiBearishDivergence(List<TaBar> points, {int lookback = 40, int rsiPeriod = 14, int wing = 3}) {
     final n = points.length;
     if (n < rsiPeriod + lookback) return false;
     final closes = points.map((p) => p.close).toList();
     final pair = divergencePivots(pivotHighIndices(closes, wing: wing).where((i) => i >= n - lookback).toList());
-    if (pair == null) return false;
+    if (pair == null || closes.last > closes[pair.$2]) return false;
     return isRsiDivergence(closes, rsi(points, period: rsiPeriod), pair.$1, pair.$2, bullish: false);
   }
 

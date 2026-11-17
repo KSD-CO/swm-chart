@@ -35,6 +35,10 @@ class SwmSparkline extends StatelessWidget {
     this.lastPointDot = false,
     this.verticalPadding = 0.1,
     this.splitAtBaseline = false,
+    this.minValue,
+    this.maxValue,
+    this.gridLines = 0,
+    this.gridColor = const Color(0x14888888),
     this.semanticsLabel,
   });
 
@@ -76,6 +80,17 @@ class SwmSparkline extends StatelessWidget {
   /// Ignored when [color] is set.
   final bool splitAtBaseline;
 
+  /// A fixed bottom and top of the scale (each in place of the lowest or
+  /// highest value plus [verticalPadding]) — to line up with axis labels
+  /// drawn beside it, or to put several sparklines on one scale.
+  final double? minValue;
+  final double? maxValue;
+
+  /// Horizontal lines across, evenly spaced from the top edge to the
+  /// bottom one, in [gridColor]; none below 2.
+  final int gridLines;
+  final Color gridColor;
+
   /// Read by screen readers; nothing is announced when null.
   final String? semanticsLabel;
 
@@ -95,6 +110,10 @@ class SwmSparkline extends StatelessWidget {
       lastPointDot: lastPointDot,
       verticalPadding: verticalPadding,
       splitAtBaseline: splitAtBaseline,
+      minValue: minValue,
+      maxValue: maxValue,
+      gridLines: gridLines,
+      gridColor: gridColor,
     );
     final child = RepaintBoundary(
       child: SizedBox(
@@ -125,6 +144,10 @@ class SwmSparklinePainter extends CustomPainter {
     this.lastPointDot = false,
     this.verticalPadding = 0.1,
     this.splitAtBaseline = false,
+    this.minValue,
+    this.maxValue,
+    this.gridLines = 0,
+    this.gridColor = const Color(0x14888888),
   });
 
   final List<double> values;
@@ -143,6 +166,14 @@ class SwmSparklinePainter extends CustomPainter {
   /// See [SwmSparkline.splitAtBaseline].
   final bool splitAtBaseline;
 
+  /// See [SwmSparkline.minValue].
+  final double? minValue;
+  final double? maxValue;
+
+  /// See [SwmSparkline.gridLines].
+  final int gridLines;
+  final Color gridColor;
+
   /// The line color [values] resolve to.
   Color get resolvedColor {
     final c = color;
@@ -155,6 +186,15 @@ class SwmSparklinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    if (gridLines >= 2) {
+      final grid = Paint()
+        ..color = gridColor
+        ..strokeWidth = 1;
+      for (var g = 0; g < gridLines; g++) {
+        final gy = size.height * g / (gridLines - 1);
+        canvas.drawLine(Offset(0, gy), Offset(size.width, gy), grid);
+      }
+    }
     final pts = <(int, double)>[
       for (var i = 0; i < values.length; i++)
         if (values[i].isFinite) (i, values[i]),
@@ -170,8 +210,9 @@ class SwmSparklinePainter extends CustomPainter {
     var span = hi - lo;
     if (span <= 0) span = hi.abs() > 0 ? hi.abs() * 0.02 : 1;
     final pad = span * verticalPadding.clamp(0.0, 0.45);
-    lo -= pad;
-    hi += pad;
+    lo = minValue ?? lo - pad;
+    hi = maxValue ?? hi + pad;
+    if (hi <= lo) hi = lo + (lo.abs() > 0 ? lo.abs() * 0.02 : 1);
     final inset = lineWidth / 2;
     final h = size.height - 2 * inset;
     // A lone value draws as a flat line across.
@@ -248,7 +289,11 @@ class SwmSparklinePainter extends CustomPainter {
       old.curved != curved ||
       old.lastPointDot != lastPointDot ||
       old.verticalPadding != verticalPadding ||
-      old.splitAtBaseline != splitAtBaseline;
+      old.splitAtBaseline != splitAtBaseline ||
+      old.minValue != minValue ||
+      old.maxValue != maxValue ||
+      old.gridLines != gridLines ||
+      old.gridColor != gridColor;
 
   // [upColor] above the level at [ry], [downColor] below: the line and its
   // fill toward the level, each clipped to its side.

@@ -43,7 +43,7 @@ Each feature below has its own screenshot, all taken from the [example app](#exa
   - [Chart types and timeframes](#chart-types-and-timeframes)
   - [Compare symbols](#compare-symbols)
   - [Several charts in step](#several-charts-in-step)
-  - [Sparklines and donut charts](#sparklines-and-donut-charts)
+  - [Sparklines, donuts and gauges](#sparklines-donuts-and-gauges)
   - [Order book depth](#order-book-depth)
   - [Custom series and primitives](#custom-series-and-primitives)
 - [Interaction](#interaction)
@@ -56,7 +56,7 @@ Each feature below has its own screenshot, all taken from the [example app](#exa
 
 ```yaml
 dependencies:
-  swm_chart: ^0.19.0
+  swm_chart: ^0.20.0
 ```
 
 ```dart
@@ -398,10 +398,25 @@ final lines = Ta.autoTrendlines(bars);           // support / resistance trend l
 final levels = Ta.supportResistance(bars);       // support / resistance levels
 final patterns = Ta.detectPatterns(bars);        // head & shoulders, triangles, flags…
 final candlesticks = Ta.candlePatterns(bars);    // engulfing, doji, hammer…
-final bullish = Ta.rsiBullishDivergence(bars);
+final bullish = Ta.rsiBullishDivergence(bars);   // until a close breaks the second low
 final hull = Ta.hma(bars, 21);                   // any indicator, as a series
 final s = Ta.stochRsi(bars);                     // several lines come as a record: s.k, s.d
 final f = Ta.fractals(bars);                     // Williams fractals: f.up, f.down (bar indices)
+```
+
+For one number per symbol — a screener column, a score — there are
+readings as of the last bar:
+
+```dart
+Ta.rsiLast(bars);                       // RSI(14) now
+Ta.percentFromSma(bars, 50);            // % above (+) or below (−) the SMA50
+Ta.crossedAbove(Ta.sma(bars, 50), Ta.sma(bars, 200)); // golden cross in the last 3 bars
+Ta.returnPercent(bars, 21);             // ~1-month return on daily bars
+Ta.annualizedVolatility(bars);          // %, from bar-to-bar returns (252 a year)
+Ta.maxDrawdownPercent(bars);            // deepest fall from a peak, ≤ 0
+Ta.percentFromHigh(bars, window: 252);  // % below the 52-week high
+Ta.volumeRatio(bars);                   // last volume vs the 20 bars before
+Ta.atrPercent(bars);                    // ATR(14) as a % of the price
 ```
 
 Every result lines up with the bars, `null` through the warm-up. The
@@ -628,7 +643,7 @@ same time — across symbols, and across intervals: on a 4h chart it lands on
 the bar holding that hour. `timeScale().timeToLogical` / `logicalToTime`
 convert between times and fractional bar indices, between bars and past them.
 
-## Sparklines and donut charts
+## Sparklines, donuts and gauges
 
 <p>
   <img src="https://raw.githubusercontent.com/KSD-CO/swm-chart/main/screenshots/watchlist.png" width="240" alt="Watchlist with sparklines and a portfolio donut">
@@ -656,6 +671,14 @@ since the open, say:
 SwmSparkline(values: marketCaps, height: 44, splitAtBaseline: true)
 ```
 
+`minValue` / `maxValue` fix the scale — to line up with axis labels drawn
+beside it, or to stack several sparklines on one scale — and `gridLines`
+draws evenly spaced lines across, top to bottom:
+
+```dart
+SwmSparkline(values: equity, height: 200, minValue: 9000, maxValue: 14000, gridLines: 6)
+```
+
 `SwmSparklinePainter` paints the same line onto any `Canvas`, e.g. into an
 image with a `PictureRecorder`.
 
@@ -674,6 +697,59 @@ SwmDonut(
   center: Text(touched == null ? 'Total' : holdings[touched!].symbol),
 )
 ```
+
+`SwmGauge` reads one value between two ends — a sentiment score, a risk
+level, a progress ring. Each layer is optional: a track, colored zones (or
+a gradient), a fill up to the value, labels, a needle and a knob. The arc
+sizes itself to its box, with room for the labels and the knob:
+
+```dart
+SwmGauge(                               // a Fear & Greed dial
+  value: score / 100,                   // 0–1
+  zones: const [
+    SwmGaugeZone(share: 0.25, color: Colors.red),
+    SwmGaugeZone(share: 0.5, color: Colors.amber),
+    SwmGaugeZone(share: 0.25, color: Colors.green),
+  ],
+  zoneGap: 0.02,
+  needleColor: Colors.white,
+  labels: const ['0', '50', '100'],
+)
+
+SwmGauge(                               // a progress ring with the figure inside
+  value: 0.74,
+  startAngle: -pi / 2,
+  sweepAngle: 2 * pi,
+  thickness: 11,
+  trackColor: Colors.white10,
+  fillColor: Colors.teal,
+  child: const Center(child: Text('74%')),
+)
+```
+
+`otherZonesOpacity` mutes every zone but the value's own, and a
+`SwmGaugeKnob` (with an optional ring) marks the value on the arc.
+`SwmGaugePainter` paints it onto any `Canvas`.
+
+`SwmScaleBar` is its straight cousin — a sentiment strip, a buy / sell
+meter, a progress bar — with the same optional layers plus ticks across it
+and labels underneath. It takes the width it's given and the height it
+needs:
+
+```dart
+SwmScaleBar(
+  value: score / 100,
+  thickness: 4,
+  trackColor: Colors.white10,
+  colors: const [Colors.red, Colors.amber, Colors.green],
+  fillToValue: true,                    // the gradient up to the value only
+  knob: const SwmGaugeKnob(radius: 5, color: Colors.white),
+  ticks: const [0.5],                   // the neutral middle
+  labels: const ['0', '50', '100'],
+)
+```
+
+`clipToBar` keeps a knob taller than the bar inside it, as a bright patch.
 
 ## Order book depth
 

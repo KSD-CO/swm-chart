@@ -1,3 +1,30 @@
+## 0.20.0
+
+* `SwmGauge` (and `SwmGaugePainter`): an arc gauge for one value between
+  two ends — a half-circle dial, a 270° gauge or a full progress ring
+  (`startAngle`, `sweepAngle`). Optional layers: a track, colored zones
+  (with gaps, and the other zones muted around the value's own) or a
+  gradient, a fill up to the value, labels around the outside, a needle
+  and a knob. The arc sizes itself to the box, leaving room for the
+  labels, knob and pivot; a `child` sits over it.
+* `SwmScaleBar` (and `SwmScaleBarPainter`): the straight version — a
+  track, a gradient over the whole bar or up to the value, ticks across
+  it, a knob (or, with `clipToBar`, a bright patch inside the bar) and
+  labels underneath; it sizes its own height.
+* `SwmSparkline.minValue` / `maxValue`: a fixed scale, to line up with
+  axis labels or put several sparklines on one scale. `gridLines` /
+  `gridColor`: evenly spaced lines across.
+* `Ta` readings as of the last bar, for screeners and scores: `rsiLast`,
+  `percentFromSma`, `atrPercent`, `crossedAbove` / `crossedBelow` (two
+  series crossing within the last few bars), `returnPercent`,
+  `annualizedVolatility`, `maxDrawdownPercent`, `percentFromHigh`,
+  `percentFromLow` and `volumeRatio`.
+* `Ta.rsiBullishDivergence` / `rsiBearishDivergence` end once the last
+  close breaks below the second swing low (above the second high). A
+  pivot is only confirmed a few bars later, so a divergence used to keep
+  reading true for those bars after the price had already broken through.
+  `isRsiDivergence`, which checks a given pair of pivots, is unchanged.
+
 ## 0.19.0
 
 * `SwmSparkline.splitAtBaseline` (and `SwmSparklinePainter`'s): color the
