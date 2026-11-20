@@ -120,8 +120,8 @@ class ProChartController extends ChangeNotifier {
     ChartOptions options = const ChartOptions(timeScale: TimeScaleOptions(timeVisible: true, rightOffset: 5)),
     ProChartType type = ProChartType.candles,
     bool showVolume = true,
-    String? symbol,
-    String? interval,
+    this._symbol,
+    this._interval,
     LegendOptions legend = const LegendOptions(),
     this.drawingKinds = const [],
     this.onTradingLineDragEnd,
@@ -129,8 +129,6 @@ class ProChartController extends ChangeNotifier {
   }) : chart = ChartController(options: options),
        _type = type,
        _showVolume = showVolume,
-       _symbol = symbol,
-       _interval = interval,
        _legendOptions = legend {
     if (showVolume) _addVolume();
     _main = _addMain(type);

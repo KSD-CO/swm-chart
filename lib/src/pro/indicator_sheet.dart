@@ -1,5 +1,5 @@
 // Picking indicators from the catalog and editing their inputs and styles.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../indicators/catalog.dart';
 import 'pro_chart.dart' show ColorMenuButton;
@@ -218,9 +218,8 @@ class _IndicatorSettingsDialogState extends State<IndicatorSettingsDialog> {
   void _apply() {
     final values = _values();
     if (values == null) {
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(ProChartStrings.of(context).inputsMustBeNumbers)));
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(ProChartStrings.of(context).inputsMustBeNumbers)));
       return;
     }
     final ind = widget.indicator;

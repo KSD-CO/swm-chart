@@ -66,14 +66,11 @@ class FanOptions {
 /// ```
 class FanPrimitive extends ChartPrimitive {
   FanPrimitive({
-    required num anchorTime,
-    required double anchorValue,
-    List<FanStep> steps = const [],
-    FanOptions options = const FanOptions(),
-  }) : _anchorTime = anchorTime,
-       _anchorValue = anchorValue,
-       _steps = steps,
-       _options = options;
+    required this._anchorTime,
+    required this._anchorValue,
+    this._steps = const [],
+    this._options = const FanOptions(),
+  });
 
   num _anchorTime;
   double _anchorValue;

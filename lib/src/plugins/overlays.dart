@@ -51,9 +51,7 @@ class BandFillOptions {
 /// for its default scale. Points must be sorted by time; a time missing
 /// from the time scale breaks the band.
 class BandFillPrimitive extends ChartPrimitive {
-  BandFillPrimitive({List<BandPoint> points = const [], BandFillOptions options = const BandFillOptions()})
-    : _points = points,
-      _options = options;
+  BandFillPrimitive({this._points = const [], this._options = const BandFillOptions()});
 
   List<BandPoint> _points;
   BandFillOptions _options;
@@ -204,8 +202,7 @@ class PriceLevel {
 }
 
 class PriceLevelsPrimitive extends ChartPrimitive {
-  PriceLevelsPrimitive({List<PriceLevel> levels = const [], this.fontSize = 10, this.hitTolerance = 4})
-    : _levels = levels;
+  PriceLevelsPrimitive({this._levels = const [], this.fontSize = 10, this.hitTolerance = 4});
 
   List<PriceLevel> _levels;
   final double fontSize;
@@ -427,11 +424,7 @@ void _paintProfile(
 /// A volume-by-price histogram along a pane edge. Attach to the price
 /// series so the bins line up with its scale.
 class VolumeProfilePrimitive extends ChartPrimitive {
-  VolumeProfilePrimitive({
-    List<VolumeProfileBin> bins = const [],
-    VolumeProfileOptions options = const VolumeProfileOptions(),
-  }) : _bins = bins,
-       _options = options;
+  VolumeProfilePrimitive({this._bins = const [], this._options = const VolumeProfileOptions()});
 
   List<VolumeProfileBin> _bins;
   VolumeProfileOptions _options;
@@ -499,10 +492,9 @@ class SessionProfile {
 /// ```
 class SessionVolumeProfilePrimitive extends ChartPrimitive {
   SessionVolumeProfilePrimitive({
-    List<SessionProfile> sessions = const [],
-    VolumeProfileOptions options = const VolumeProfileOptions(widthFraction: 0.7, valueArea: 0.7),
-  }) : _sessions = sessions,
-       _options = options;
+    this._sessions = const [],
+    this._options = const VolumeProfileOptions(widthFraction: 0.7, valueArea: 0.7),
+  });
 
   List<SessionProfile> _sessions;
   VolumeProfileOptions _options;

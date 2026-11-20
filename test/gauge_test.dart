@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swm_chart/swm_chart.dart';
 
@@ -73,9 +73,8 @@ void main() {
     expect(p().shouldRepaint(p()), isFalse);
     expect(p().shouldRepaint(p(v: 0.6)), isTrue);
     expect(
-      p(
-        zones: [const SwmGaugeZone(share: 1, color: Color(0xFF000000))],
-      ).shouldRepaint(p(zones: [const SwmGaugeZone(share: 1, color: Color(0xFF000000))])),
+      p(zones: [const SwmGaugeZone(share: 1, color: Color(0xFF000000))])
+          .shouldRepaint(p(zones: [const SwmGaugeZone(share: 1, color: Color(0xFF000000))])),
       isFalse,
     );
   });

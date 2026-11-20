@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:swm_chart/swm_chart.dart';
 
 /// US Treasury-like yield curve: time is the maturity in months.

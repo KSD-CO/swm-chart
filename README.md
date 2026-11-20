@@ -63,7 +63,7 @@ dependencies:
 import 'package:swm_chart/swm_chart.dart';
 ```
 
-Requires Flutter 3.32 or newer. Runs on iOS, Android, macOS, Windows, Linux
+Requires Flutter 3.47 or newer. Runs on iOS, Android, macOS, Windows, Linux
 and the web.
 
 ## Quick start

@@ -114,9 +114,8 @@ void main() {
     expect(bb[1].last, 5);
     expect(bb[2].last, 5);
     expect(Macd().computeAll(flat)[1].last, closeTo(0, 1e-12));
-    final atr = Atr(
-      5,
-    ).computeAll([for (var i = 0; i < 20; i++) IndicatorInput(time: i, open: 10, high: 12, low: 10, close: 11)]);
+    final atr = Atr(5)
+        .computeAll([for (var i = 0; i < 20; i++) IndicatorInput(time: i, open: 10, high: 12, low: 10, close: 11)]);
     expect(atr[0].last, closeTo(2, 1e-12));
     final stoch = Stochastic().computeAll([
       for (var i = 0; i < 30; i++) IndicatorInput(time: i, open: 1, high: i + 1.0, low: 0, close: i + 1.0),

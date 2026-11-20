@@ -33,9 +33,10 @@ void paintAttributionLogo(Canvas canvas, Offset origin, {required bool darkBackg
 /// Parses the subset of SVG path data used by the logo: M, L, H, V, A, Z in
 /// absolute and relative forms.
 Path parseSvgPath(String data) {
-  final tokens = RegExp(
-    r'[MmLlHhVvAaZz]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?',
-  ).allMatches(data).map((m) => m.group(0)!).toList();
+  final tokens = RegExp(r'[MmLlHhVvAaZz]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?')
+      .allMatches(data)
+      .map((m) => m.group(0)!)
+      .toList();
   final path = Path();
   var i = 0;
   var command = 'M';

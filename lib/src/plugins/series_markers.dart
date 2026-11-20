@@ -1,5 +1,6 @@
 // Port of lightweight-charts src/plugins/series-markers.
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/painting.dart';
 

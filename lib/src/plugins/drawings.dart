@@ -443,9 +443,8 @@ class DrawingEditor {
     this.onCreated,
     this.onChanged,
     this.onSelectionChanged,
-    Object Function()? newId,
-  }) : layer = layer ?? DrawingsPrimitive(),
-       _newId = newId {
+    this._newId,
+  }) : layer = layer ?? DrawingsPrimitive() {
     this.layer.timeOf ??= chart.timeScale().logicalToTime;
     chart.panes()[paneIndex].attachPrimitive(this.layer);
     chart.subscribePointer(_onPointer);

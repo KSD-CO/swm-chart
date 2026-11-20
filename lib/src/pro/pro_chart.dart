@@ -1,7 +1,7 @@
 // A trading screen around a ProChartController: a top bar (symbol,
 // interval, chart type, indicators, undo, scale), a drawing toolbar and a
 // floating style bar for the selected drawing.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../options.dart';

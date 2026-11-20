@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:swm_chart/swm_chart.dart';
 
 import 'main.dart' show FakeFeed, sma;
