@@ -1,3 +1,12 @@
+## 0.21.0
+
+* Material now comes from `package:material_ui`, as
+  `package:flutter/material.dart` is deprecated from Flutter 3.47. **Requires
+  Dart 3.13 and Flutter 3.47 or newer.** Stay on 0.20.x for older Flutter.
+* No API changes: constructors that keep a value in a private field take it
+  as a private named initializing formal (Dart 3.13), and callers pass the
+  same parameter names as before.
+
 ## 0.20.0
 
 * `SwmGauge` (and `SwmGaugePainter`): an arc gauge for one value between

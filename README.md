@@ -56,7 +56,7 @@ Each feature below has its own screenshot, all taken from the [example app](#exa
 
 ```yaml
 dependencies:
-  swm_chart: ^0.20.0
+  swm_chart: ^0.21.0
 ```
 
 ```dart
