@@ -1,3 +1,10 @@
+## 0.22.0
+
+* `SeriesMarker.glyph`: a character or emoji drawn in place of the marker's
+  shape, as tall as the shape and in the marker's color (an emoji keeps its
+  own colors) — e.g. "L" / "S" letters or 🚀 for strategy signals. Empty or
+  null keeps the shape.
+
 ## 0.21.0
 
 * Material now comes from `package:material_ui`, as

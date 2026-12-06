@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/widgets.dart' show Directionality, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swm_chart/src/model/chart_model.dart';
 import 'package:swm_chart/src/model/price_scale.dart' as ps;
@@ -220,6 +221,44 @@ void main() {
     ]);
     layout();
     expect(chart.model.panes.first.rightScale.internalHeight, lessThan(before));
+  });
+
+  testWidgets('a marker with a glyph draws it in place of its shape', (tester) async {
+    final chart = ChartController();
+    addTearDown(chart.dispose);
+    final s = chart.addCandlestickSeries()..setData(_bars(30));
+    final plugin = createSeriesMarkers(s, [
+      SeriesMarker(
+        time: _t0,
+        position: SeriesMarkerPosition.belowBar,
+        shape: SeriesMarkerShape.arrowUp,
+        color: const Color(0xFF00FF00),
+        glyph: 'L',
+      ),
+      SeriesMarker(
+        time: _t0,
+        position: SeriesMarkerPosition.aboveBar,
+        shape: SeriesMarkerShape.arrowDown,
+        color: const Color(0xFFFF0000),
+        glyph: '🚀',
+      ),
+      SeriesMarker(
+        time: _t0,
+        position: SeriesMarkerPosition.aboveBar,
+        shape: SeriesMarkerShape.arrowDown,
+        color: const Color(0xFFFF0000),
+        glyph: '',
+      ),
+    ]);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: SizedBox(width: 400, height: 300, child: SwmChart(controller: chart)),
+      ),
+    );
+    await tester.pump();
+    // Two glyphs; the empty one falls back to its arrow.
+    expect(plugin.primitive.glyphsDrawnForTest, 2);
   });
 
   test('primitives contribute axis labels', () {

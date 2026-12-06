@@ -37,6 +37,7 @@ class SeriesMarker {
     this.size = 1,
     this.price,
     this.id,
+    this.glyph,
   });
 
   /// Time of the bar the marker belongs to.
@@ -52,6 +53,12 @@ class SeriesMarker {
   /// Required for the `atPrice*` positions.
   final double? price;
   final String? id;
+
+  /// A character or emoji drawn in place of [shape], at the shape's size and
+  /// in [color] (an emoji keeps its own colors). Empty or null draws [shape].
+  final String? glyph;
+
+  bool get _hasGlyph => glyph != null && glyph!.isNotEmpty;
 
   bool get _isPriceMarker =>
       position == SeriesMarkerPosition.atPriceTop ||
@@ -223,7 +230,11 @@ class SeriesMarkersPrimitive extends ChartPrimitive {
       }
 
       final x = ctx.logicalToCoordinate(index.toDouble());
-      _drawShape(ctx.canvas, m.shape, x, y, shapeSize.toDouble(), m.color);
+      if (m._hasGlyph) {
+        _drawGlyph(ctx, m, x, y, shapeSize.toDouble());
+      } else {
+        _drawShape(ctx.canvas, m.shape, x, y, shapeSize.toDouble(), m.color);
+      }
       _drawn.add((Rect.fromCenter(center: Offset(x, y), width: shapeSize.toDouble(), height: shapeSize.toDouble()), m));
       if (textY != null) {
         final tp = _labels.text(
@@ -252,6 +263,21 @@ class SeriesMarkersPrimitive extends ChartPrimitive {
     }
     return null;
   }
+
+  /// [SeriesMarker.glyph] centered on ([x], [y]), as tall as the shape it
+  /// stands in for.
+  void _drawGlyph(PrimitivePaintContext ctx, SeriesMarker m, double x, double y, double size) {
+    if (size <= 0) return;
+    final tp = _labels.text(
+      m.glyph!,
+      TextStyle(color: m.color, fontSize: size, fontFamily: ctx.fontFamily, fontWeight: FontWeight.w800, height: 1),
+    );
+    tp.paint(ctx.canvas, Offset(x - tp.width / 2, y - tp.height / 2));
+  }
+
+  /// Glyph markers drawn in the last frame (tests only).
+  @visibleForTesting
+  int get glyphsDrawnForTest => _drawn.where((d) => d.$2._hasGlyph).length;
 
   void _drawShape(Canvas canvas, SeriesMarkerShape shape, double x, double y, double size, Color color) {
     final paint = Paint()..color = color;
